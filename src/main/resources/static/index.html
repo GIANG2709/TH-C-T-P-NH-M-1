@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure API Auth</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="page-shell">
+        <main class="auth-only">
+            <section class="panel auth-panel">
+                <div class="panel-head">
+                    <h1>Secure API</h1>
+                    <p>Login or register to use the system.</p>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" data-tab="login">Login</button>
+                    <button class="tab" data-tab="register">Register</button>
+                </div>
+
+                <form id="login-form" class="form active">
+                    <label>
+                        <span>Email</span>
+                        <input type="email" name="email" placeholder="admin@secureapi.local" required>
+                    </label>
+
+                    <label>
+                        <span>Password</span>
+                        <input type="password" name="password" placeholder="Password" required>
+                    </label>
+
+                    <button type="submit" class="primary-btn">Login</button>
+                </form>
+
+                <form id="register-form" class="form">
+                    <label>
+                        <span>Full name</span>
+                        <input type="text" name="fullName" placeholder="Nguyen Van A" required>
+                    </label>
+
+                    <label>
+                        <span>Email</span>
+                        <input type="email" name="email" placeholder="user@example.com" required>
+                    </label>
+
+                    <label>
+                        <span>Password</span>
+                        <input type="password" name="password" placeholder="At least 6 chars" required>
+                    </label>
+
+                    <button type="submit" class="primary-btn">Register</button>
+                </form>
+
+                <div class="message-box" id="auth-message">
+                    Ready.
+                </div>
+
+                <div class="divider"><span>or</span></div>
+
+                <a class="google-btn" href="/oauth2/authorization/google">
+                    <span class="google-mark">G</span>
+                    Continue with Google
+                </a>
+            </section>
+        </main>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

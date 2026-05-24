@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="page-shell">
+        <main class="auth-only">
+            <section class="panel auth-panel">
+                <div class="panel-head">
+                    <h1>Welcome</h1>
+                    <p id="welcome-message">Checking your session...</p>
+                </div>
+
+                <div class="session-actions">
+                    <button class="ghost-btn" id="logout-btn" type="button">Logout</button>
+                </div>
+
+                <div class="json-card">
+                    <div class="json-head">
+                        <h3>Your profile</h3>
+                    </div>
+                    <div class="profile-summary" id="profile-output">Loading...</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const tokenFromGoogle = params.get("token");
+
+        if (tokenFromGoogle) {
+            localStorage.setItem("token", tokenFromGoogle);
+            window.history.replaceState({}, document.title, "/welcome.html");
+        }
+
+        const token = localStorage.getItem("token");
+        const message = document.getElementById("welcome-message");
+        const output = document.getElementById("profile-output");
+        const logoutButton = document.getElementById("logout-btn");
+
+        logoutButton.addEventListener("click", () => {
+            localStorage.removeItem("token");
+            window.location.href = "/";
+        });
+
+        if (!token) {
+            message.textContent = "You are not logged in.";
+            output.textContent = "No token found.";
+        } else {
+            loadProfile(token);
+        }
+
+        async function loadProfile(accessToken) {
+            try {
+                const response = await fetch("/api/users/me", {
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || data.error || `Request failed: ${response.status}`);
+                }
+
+                message.textContent = `Logged in as ${data.email}`;
+                output.innerHTML = `
+                    <p><strong>Name:</strong> ${escapeHtml(data.fullName || data.email)}</p>
+                    <p><strong>Role:</strong> ${escapeHtml(formatRoles(data.roles))}</p>
+                `;
+            } catch (error) {
+                message.textContent = "Session check failed.";
+                output.textContent = error.message;
+            }
+        }
+
+        function formatRoles(roles) {
+            if (!Array.isArray(roles) || roles.length === 0) {
+                return "No role";
+            }
+
+            return roles.map((role) => role.replace("ROLE_", "")).join(", ");
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+    </script>
+</body>
+</html>
